@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Disney / 21st Century Fox — WACC & DCF Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;font-size:13px;background:#f0f2f5;color:#1a1a2e;min-height:100vh}
+.topbar{background:#1B2A4A;color:#fff;padding:14px 28px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.topbar-left h1{font-size:17px;font-weight:600}
+.topbar-left p{font-size:12px;opacity:.65;margin-top:2px}
+.wacc-badge{background:#D4A017;color:#1B2A4A;font-size:20px;font-weight:700;padding:6px 20px;border-radius:6px}
+.layout{display:grid;grid-template-columns:300px 1fr;min-height:calc(100vh - 60px)}
+.sidebar{background:#fff;border-right:1px solid #dde3ed;padding:16px;overflow-y:auto}
+.sidebar h2{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#6b7a99;margin:14px 0 8px;padding-bottom:4px;border-bottom:1px solid #eef0f5}
+.sidebar h2:first-child{margin-top:0}
+.sg{margin-bottom:10px}
+.sl{display:flex;justify-content:space-between;margin-bottom:3px}
+.sl span{font-size:12px;color:#374151}
+.sl .v{font-size:12px;font-weight:700;color:#1B2A4A;min-width:56px;text-align:right}
+input[type=range]{width:100%;accent-color:#2E6FD9;cursor:pointer;display:block;height:4px}
+.kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.kpi{background:#f5f7fb;border-radius:6px;padding:8px 10px}
+.kpi .kl{font-size:10px;color:#6b7a99;margin-bottom:2px}
+.kpi .kv{font-size:14px;font-weight:700;color:#1B2A4A}
+.kpi.hero{grid-column:1/-1;background:#1B2A4A}
+.kpi.hero .kl{color:#8fa3c8;font-size:11px}
+.kpi.hero .kv{color:#D4A017;font-size:22px}
+.btn{width:100%;margin-top:6px;padding:8px;background:#fff;border:1px solid #cbd2e0;border-radius:6px;font-size:12px;font-weight:600;color:#374151;cursor:pointer}
+.btn:hover{background:#f5f7fb}
+.main{padding:16px;display:flex;flex-direction:column;gap:14px;overflow-y:auto}
+.row{display:grid;gap:12px}
+.row.c3{grid-template-columns:1fr 1fr 1fr}
+.row.c2{grid-template-columns:1fr 1fr}
+.card{background:#fff;border-radius:8px;border:1px solid #dde3ed;padding:14px}
+.card h3{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#6b7a99;margin-bottom:10px}
+.cw{position:relative}
+.sens-table{width:100%;border-collapse:collapse;font-size:11px}
+.sens-table th,.sens-table td{border:1px solid #e5e9f0;padding:4px 6px;text-align:center;white-space:nowrap}
+.sens-table th{background:#f0f3f8;font-weight:700;color:#374151}
+.sens-table .rh{background:#f0f3f8;font-weight:700;text-align:left;padding-left:8px}
+.sens-table td.base{background:#FFF3CD!important;color:#7a5800!important;font-weight:700}
+.corr{background:#fff8e1;border:1px solid #ffe082;border-radius:6px;padding:10px 14px}
+.corr h3{font-size:10px;font-weight:700;color:#7a5800;margin-bottom:6px;letter-spacing:.04em;text-transform:uppercase}
+.corr table{width:100%;font-size:11px;border-collapse:collapse}
+.corr td{padding:3px 6px;border-bottom:1px solid #ffe8a1;vertical-align:top}
+.old{color:#b71c1c;text-decoration:line-through}
+.new{color:#1b5e20;font-weight:700}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-left">
+    <h1>Disney / 21st Century Fox &mdash; WACC &amp; DCF Dashboard</h1>
+    <p>FY2018 Basis &nbsp;|&nbsp; All figures in $M unless noted &nbsp;|&nbsp; </p>
+  </div>
+  <div class="wacc-badge" id="topWacc">WACC: &mdash;</div>
+</div>
+
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <h2>A. Cost of Equity</h2>
+    <div class="sg"><div class="sl"><span>Risk-Free Rate (Rf)</span><span class="v" id="lRf">2.9%</span></div><input type="range" id="rf" min="1.0" max="6.0" step="0.1" value="2.9"></div>
+    <div class="sg"><div class="sl"><span>Equity Risk Premium (ERP)</span><span class="v" id="lErp">5.5%</span></div><input type="range" id="erp" min="3.0" max="9.0" step="0.1" value="5.5"></div>
+    <div class="sg"><div class="sl"><span>Fox Beta (Levered)</span><span class="v" id="lBeta">1.20</span></div><input type="range" id="beta" min="0.60" max="2.00" step="0.01" value="1.20"></div>
+
+    <h2>B. Cost of Debt</h2>
+    <div class="sg"><div class="sl"><span>Interest Expense ($M)</span><span class="v" id="lInt">$909</span></div><input type="range" id="intexp" min="300" max="1800" step="10" value="909"></div>
+    <div class="sg"><div class="sl"><span>Total Debt ($M)</span><span class="v" id="lDebt">$19,200</span></div><input type="range" id="debt" min="5000" max="35000" step="100" value="19200"></div>
+    <div class="sg"><div class="sl"><span>Tax Rate</span><span class="v" id="lTax">21.0%</span></div><input type="range" id="tax" min="10.0" max="40.0" step="0.5" value="21.0"></div>
+
+    <h2>C. Capital Structure</h2>
+    <div class="sg"><div class="sl"><span>Shares Outstanding (M)</span><span class="v" id="lShares">1,853</span></div><input type="range" id="shares" min="1000" max="3000" step="10" value="1853"></div>
+    <div class="sg"><div class="sl"><span>Deal Price / Share ($)</span><span class="v" id="lPrice">$38.00</span></div><input type="range" id="price" min="20" max="60" step="0.25" value="38"></div>
+
+    <h2>D. DCF Parameters</h2>
+    <div class="sg"><div class="sl"><span>Revenue Growth Rate</span><span class="v" id="lRevGr">5.5%</span></div><input type="range" id="revgr" min="1.0" max="12.0" step="0.5" value="5.5"></div>
+    <div class="sg"><div class="sl"><span>OIBDA Margin</span><span class="v" id="lMargin">23.1%</span></div><input type="range" id="margin" min="10.0" max="40.0" step="0.5" value="23.1"></div>
+    <div class="sg"><div class="sl"><span>Terminal Growth Rate</span><span class="v" id="lTgr">2.5%</span></div><input type="range" id="tgr" min="0.5" max="4.5" step="0.1" value="2.5"></div>
+
+    <div class="kpi-grid">
+      <div class="kpi hero"><div class="kl">WACC (Weighted Avg. Cost of Capital)</div><div class="kv" id="kpiWacc">&mdash;</div></div>
+      <div class="kpi"><div class="kl">Cost of Equity (Ke)</div><div class="kv" id="kpiKe">&mdash;</div></div>
+      <div class="kpi"><div class="kl">After-Tax Cost of Debt</div><div class="kv" id="kpiKd">&mdash;</div></div>
+      <div class="kpi"><div class="kl">Equity Weight (E/V)</div><div class="kv" id="kpiWe">&mdash;</div></div>
+      <div class="kpi"><div class="kl">Debt Weight (D/V)</div><div class="kv" id="kpiWd">&mdash;</div></div>
+      <div class="kpi"><div class="kl">DCF Enterprise Value</div><div class="kv" id="kpiEv">&mdash;</div></div>
+      <div class="kpi"><div class="kl">Deal EV (Actual)</div><div class="kv" style="color:#1B2A4A">$85.1B</div></div>
+    </div>
+
+    <button class="btn" onclick="resetAll()">Reset to base case</button>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <div class="row c3">
+      <div class="card"><h3>WACC component breakdown</h3><div class="cw" style="height:175px"><canvas id="cWacc" role="img" aria-label="WACC components bar chart">Equity contribution, debt contribution, total WACC.</canvas></div></div>
+      <div class="card"><h3>Capital structure weights</h3><div class="cw" style="height:175px"><canvas id="cCap" role="img" aria-label="Capital structure donut chart">Equity vs debt weight.</canvas></div></div>
+      <div class="card"><h3>DCF enterprise value build ($B)</h3><div class="cw" style="height:175px"><canvas id="cEv" role="img" aria-label="EV build chart">PV FCFs plus PV terminal value equals EV.</canvas></div></div>
+    </div>
+
+    <div class="row c2">
+      <div class="card"><h3>Projected free cash flows ($M)</h3><div class="cw" style="height:195px"><canvas id="cFcf" role="img" aria-label="FCF bar and line chart">Free cash flow and PV of FCF per year.</canvas></div></div>
+      <div class="card"><h3>Revenue &amp; OIBDA projection ($M)</h3><div class="cw" style="height:195px"><canvas id="cRev" role="img" aria-label="Revenue and OIBDA grouped bar chart">Revenue and OIBDA by projected year.</canvas></div></div>
+    </div>
+
+    <div class="row c2">
+      <div class="card"><h3>WACC sensitivity &mdash; Beta &times; Risk-Free Rate</h3><div id="sensWacc" style="overflow-x:auto"></div></div>
+      <div class="card"><h3>EV sensitivity &mdash; WACC &times; Terminal Growth Rate ($B)</h3><div id="sensEv" style="overflow-x:auto"></div></div>
+    </div>
+
+
+  </div>
+</div>
+
+<script>
+const NAVY='#1B2A4A',BLUE='#2E6FD9',GOLD='#D4A017',GREEN='#2E7D32',TEAL='#0F6E56';
+
+function pct(v,d=2){return v.toFixed(d)+'%'}
+
+function getP(){
+  const g=id=>+document.getElementById(id).value;
+  return{rf:g('rf')/100,erp:g('erp')/100,beta:g('beta'),
+    intexp:g('intexp'),debt:g('debt'),tax:g('tax')/100,
+    shares:g('shares'),price:g('price'),
+    revgr:g('revgr')/100,margin:g('margin')/100,tgr:g('tgr')/100};
+}
+
+function calcW(p){
+  const ke=p.rf+p.beta*p.erp, kd=p.intexp/p.debt, kdAt=kd*(1-p.tax);
+  const mve=p.shares*p.price, v=mve+p.debt;
+  const we=mve/v, wd=p.debt/v, wacc=we*ke+wd*kdAt;
+  return{ke,kd,kdAt,mve,v,we,wd,wacc};
+}
+
+function calcDCF(p,w){
+  const yrs=['FY2019E','FY2020E','FY2021E','FY2022E','FY2023E'];
+  let rev=30400,rows=[],pvSum=0;
+  yrs.forEach((yr,i)=>{
+    rev*=(1+p.revgr);
+    const OIBDA=rev*p.margin,da=rev*0.017,ebit=OIBDA-da;
+    const nopat=ebit*(1-p.tax),fcf=nopat+da-rev*0.021-rev*0.010;
+    const pvFcf=fcf/Math.pow(1+w.wacc,i+1);
+    pvSum+=pvFcf;
+    rows.push({yr,rev,OIBDA,fcf,pvFcf});
+  });
+  const lastFcf=rows[4].fcf;
+  const tv=(w.wacc>p.tgr)?lastFcf*(1+p.tgr)/(w.wacc-p.tgr):null;
+  const pvTv=tv?tv/Math.pow(1+w.wacc,5):null;
+  const ev=pvTv?(pvSum+pvTv):null;
+  return{rows,tv,pvTv,pvSum,ev};
+}
+
+const charts={};
+function chart(id,type,data,opts){
+  if(charts[id]){charts[id].data=data;if(opts?.scales)charts[id].options.scales=opts.scales;charts[id].update('none');}
+  else{charts[id]=new Chart(document.getElementById(id),{type,data,options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},...opts}});}
+}
+
+function heatCell(val,lo,hi,isBase,fmt){
+  const t=(val-lo)/(hi-lo);
+  const bg=t<0.4?`rgb(${Math.round(200+t*55)},${Math.round(230-t*80)},${Math.round(200+t*55)})`:
+           t<0.7?`rgb(255,${Math.round(249-t*100)},${Math.round(196-t*200)})`:
+                 `rgb(${Math.round(255-t*100)},${Math.round(205-t*180)},${Math.round(205-t*180)})`;
+  const fg=t<0.4?'#1b5e20':t<0.7?'#7a5800':'#b71c1c';
+  const cls=isBase?' class="base"':'';
+  const style=isBase?'':` style="background:${bg};color:${fg}"`;
+  return`<td${cls}${style}>${fmt(val)}</td>`;
+}
+
+function buildSens(p,w){
+  const betas=[0.90,1.00,1.10,1.20,1.25,1.30,1.40,1.50];
+  const rfs=[2.0,2.5,2.9,3.5,4.0,4.5];
+  const curB=+document.getElementById('beta').value;
+  const curR=+document.getElementById('rf').value;
+  let all=[];
+  betas.forEach(b=>rfs.forEach(r=>{
+    const tmp={...p,rf:r/100,beta:b};
+    all.push(calcW(tmp).wacc*100);
+  }));
+  const lo=Math.min(...all),hi=Math.max(...all);
+  let h='<table class="sens-table"><tr><th>&beta; \\ Rf&rarr;</th>';
+  rfs.forEach(r=>{h+=`<th>${r.toFixed(1)}%</th>`;});h+='</tr>';
+  betas.forEach(b=>{
+    h+=`<tr><td class="rh">${b.toFixed(2)}</td>`;
+    rfs.forEach(r=>{
+      const tmp={...p,rf:r/100,beta:b};
+      const wv=calcW(tmp).wacc*100;
+      const isBase=Math.abs(b-curB)<0.005&&Math.abs(r-curR)<0.05;
+      h+=heatCell(wv,lo,hi,isBase,v=>v.toFixed(2)+'%');
+    });
+    h+='</tr>';
+  });
+  document.getElementById('sensWacc').innerHTML=h+'</table>';
+
+  const waccs=[6.0,6.5,7.0,7.5,8.0,8.27,8.5,9.0,9.5];
+  const tgrs=[1.0,1.5,2.0,2.5,3.0,3.5];
+  const curW=w.wacc*100;
+  const curT=+document.getElementById('tgr').value;
+  let allEv=[];
+  waccs.forEach(wv=>tgrs.forEach(tv=>{
+    if(wv/100>tv/100){const{pvSum,pvTv}=calcDCF({...p,tgr:tv/100},{wacc:wv/100});allEv.push((pvSum+(pvTv||0))/1000);}
+  }));
+  const loE=Math.min(...allEv),hiE=Math.max(...allEv);
+  let h2='<table class="sens-table"><tr><th>WACC \\ TGR&rarr;</th>';
+  tgrs.forEach(t=>{h2+=`<th>${t.toFixed(1)}%</th>`;});h2+='</tr>';
+  waccs.forEach(wv=>{
+    h2+=`<tr><td class="rh">${wv.toFixed(1)}%</td>`;
+    tgrs.forEach(tv=>{
+      if(wv/100<=tv/100){h2+='<td style="color:#bbb">N/A</td>';return;}
+      const{pvSum,pvTv}=calcDCF({...p,tgr:tv/100},{wacc:wv/100});
+      const ev=(pvSum+(pvTv||0))/1000;
+      const isBase=Math.abs(wv-curW)<0.15&&Math.abs(tv-curT)<0.05;
+      h2+=heatCell(ev,loE,hiE,isBase,v=>'$'+v.toFixed(0)+'B');
+    });
+    h2+='</tr>';
+  });
+  document.getElementById('sensEv').innerHTML=h2+'</table>';
+}
+
+function update(){
+  const p=getP(),w=calcW(p),d=calcDCF(p,w);
+
+  document.getElementById('lRf').textContent=(p.rf*100).toFixed(1)+'%';
+  document.getElementById('lErp').textContent=(p.erp*100).toFixed(1)+'%';
+  document.getElementById('lBeta').textContent=p.beta.toFixed(2);
+  document.getElementById('lInt').textContent='$'+Math.round(p.intexp).toLocaleString();
+  document.getElementById('lDebt').textContent='$'+Math.round(p.debt).toLocaleString();
+  document.getElementById('lTax').textContent=(p.tax*100).toFixed(1)+'%';
+  document.getElementById('lShares').textContent=Math.round(p.shares).toLocaleString();
+  document.getElementById('lPrice').textContent='$'+p.price.toFixed(2);
+  document.getElementById('lRevGr').textContent=(p.revgr*100).toFixed(1)+'%';
+  document.getElementById('lMargin').textContent=(p.margin*100).toFixed(1)+'%';
+  document.getElementById('lTgr').textContent=(p.tgr*100).toFixed(1)+'%';
+
+  const ws=pct(w.wacc*100);
+  document.getElementById('topWacc').textContent='WACC: '+ws;
+  document.getElementById('kpiWacc').textContent=ws;
+  document.getElementById('kpiKe').textContent=pct(w.ke*100);
+  document.getElementById('kpiKd').textContent=pct(w.kdAt*100);
+  document.getElementById('kpiWe').textContent=pct(w.we*100,1);
+  document.getElementById('kpiWd').textContent=pct(w.wd*100,1);
+  document.getElementById('kpiEv').textContent=d.ev?'$'+(d.ev/1000).toFixed(1)+'B':'N/A';
+
+  const eqC=+(w.we*w.ke*100).toFixed(3),dbtC=+(w.wd*w.kdAt*100).toFixed(3),wTotal=+(w.wacc*100).toFixed(3);
+  chart('cWacc','bar',{
+    labels:['Equity contrib.','Debt contrib.','WACC'],
+    datasets:[{data:[eqC,dbtC,wTotal],backgroundColor:[BLUE,TEAL,GOLD],borderRadius:4}]
+  },{scales:{y:{ticks:{callback:v=>v.toFixed(2)+'%'},grid:{color:'#eef0f5'}},x:{grid:{display:false}}},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.parsed.y.toFixed(3)+'%'}}}});
+
+  chart('cCap','doughnut',{
+    labels:['Equity (E/V)','Debt (D/V)'],
+    datasets:[{data:[+(w.we*100).toFixed(2),+(w.wd*100).toFixed(2)],backgroundColor:[BLUE,TEAL],borderWidth:0}]
+  },{cutout:'60%',plugins:{legend:{display:true,position:'bottom',labels:{font:{size:11},padding:10,generateLabels:c=>{const ds=c.data.datasets[0];return c.data.labels.map((l,i)=>({text:`${l}: ${ds.data[i].toFixed(1)}%`,fillStyle:ds.backgroundColor[i],strokeStyle:'transparent',index:i}));}}}}});
+
+  const pvF=+(d.pvSum/1000).toFixed(2),pvT=+((d.pvTv||0)/1000).toFixed(2),evB=+((d.ev||0)/1000).toFixed(2);
+  chart('cEv','bar',{
+    labels:['PV of FCFs','PV of TV','Enterprise Value'],
+    datasets:[{data:[pvF,pvT,evB],backgroundColor:[BLUE,GOLD,GREEN],borderRadius:4}]
+  },{scales:{y:{ticks:{callback:v=>'$'+v.toFixed(0)+'B'},grid:{color:'#eef0f5'}},x:{grid:{display:false}}},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>'$'+c.parsed.y.toFixed(1)+'B'}}}});
+
+  chart('cFcf','bar',{
+    labels:d.rows.map(r=>r.yr),
+    datasets:[
+      {type:'bar',label:'FCF ($M)',data:d.rows.map(r=>+r.fcf.toFixed(0)),backgroundColor:BLUE,borderRadius:3},
+      {type:'line',label:'PV of FCF',data:d.rows.map(r=>+r.pvFcf.toFixed(0)),borderColor:GOLD,borderWidth:2,borderDash:[4,3],pointRadius:4,pointBackgroundColor:GOLD,fill:false,tension:0.3}
+    ]
+  },{scales:{y:{ticks:{callback:v=>'$'+Math.round(v).toLocaleString()},grid:{color:'#eef0f5'}},x:{grid:{display:false},ticks:{autoSkip:false}}},plugins:{legend:{display:true,position:'bottom',labels:{font:{size:11},padding:10,generateLabels:c=>c.data.datasets.map((s,i)=>({text:s.label,fillStyle:i===0?BLUE:'transparent',strokeStyle:i===1?GOLD:'transparent',lineDash:i===1?[4,3]:[],lineWidth:2,index:i}))}}}});
+
+  chart('cRev','bar',{
+    labels:d.rows.map(r=>r.yr),
+    datasets:[
+      {label:'Revenue',data:d.rows.map(r=>+r.rev.toFixed(0)),backgroundColor:BLUE,borderRadius:3},
+      {label:'OIBDA',data:d.rows.map(r=>+r.OIBDA.toFixed(0)),backgroundColor:TEAL,borderRadius:3}
+    ]
+  },{scales:{y:{ticks:{callback:v=>'$'+Math.round(v).toLocaleString()},grid:{color:'#eef0f5'}},x:{grid:{display:false},ticks:{autoSkip:false}}},plugins:{legend:{display:true,position:'bottom',labels:{font:{size:11},padding:10,generateLabels:c=>c.data.datasets.map((s,i)=>({text:s.label,fillStyle:s.backgroundColor,strokeStyle:'transparent',index:i}))}}}});
+
+  buildSens(p,w);
+}
+
+function resetAll(){
+  const defaults={rf:2.9,erp:5.5,beta:1.20,intexp:909,debt:19200,tax:21.0,shares:1853,price:38,revgr:5.5,margin:23.1,tgr:2.5};
+  Object.entries(defaults).forEach(([k,v])=>document.getElementById(k).value=v);
+  update();
+}
+
+['rf','erp','beta','intexp','debt','tax','shares','price','revgr','margin','tgr']
+  .forEach(id=>document.getElementById(id).addEventListener('input',update));
+
+update();
+</script>
+</body>
+</html>
